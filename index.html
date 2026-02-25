@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Best App - To-Do List</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="container mx-auto p-4 max-w-lg">
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h1 class="text-2xl font-bold mb-4 text-center text-gray-800">My To-Do List</h1>
+            <div class="mb-4">
+                <input type="text" id="search-input" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Search for a task...">
+            </div>
+            <div class="flex mb-4">
+                <input type="text" id="todo-input" class="flex-grow p-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Add a new task...">
+                <button id="add-todo" class="bg-blue-500 text-white p-2 rounded-r-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500">Add</button>
+                <button id="clear-all" class="bg-red-500 text-white p-2 rounded-lg ml-2 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500">Clear All</button>
+            </div>
+            <ul id="todo-list" class="space-y-2">
+                <!-- To-do items will be inserted here by JavaScript -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const todoInput = document.getElementById('todo-input');
+        const addTodoBtn = document.getElementById('add-todo');
+        const clearAllBtn = document.getElementById('clear-all');
+        const todoList = document.getElementById('todo-list');
+        const searchInput = document.getElementById('search-input');
+
+        document.addEventListener('DOMContentLoaded', loadTodos);
+        addTodoBtn.addEventListener('click', addTodo);
+        todoInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        clearAllBtn.addEventListener('click', clearAllTodos);
+        searchInput.addEventListener('input', filterTodos);
+
+        function createTodoItem(todo) {
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between bg-gray-50 p-3 rounded-lg';
+            
+            const taskSpan = document.createElement('span');
+            taskSpan.textContent = todo.text;
+            taskSpan.className = 'text-gray-700';
+
+            if (todo.completed) {
+                taskSpan.classList.add('line-through', 'text-gray-400');
+            }
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.className = 'bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500';
+
+            li.appendChild(taskSpan);
+            li.appendChild(deleteBtn);
+
+            li.addEventListener('click', () => {
+                taskSpan.classList.toggle('line-through');
+                taskSpan.classList.toggle('text-gray-400');
+                saveTodos();
+            });
+
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                todoList.removeChild(li);
+                saveTodos();
+            });
+
+            return li;
+        }
+
+        function addTodo() {
+            const todoText = todoInput.value.trim();
+            if (todoText !== '') {
+                const todo = { text: todoText, completed: false };
+                const todoItem = createTodoItem(todo);
+                todoList.appendChild(todoItem);
+                todoInput.value = '';
+                saveTodos();
+            }
+        }
+
+        function saveTodos() {
+            const todos = [];
+            document.querySelectorAll('#todo-list li').forEach(li => {
+                const text = li.querySelector('span').textContent;
+                const completed = li.querySelector('span').classList.contains('line-through');
+                todos.push({ text, completed });
+            });
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        function loadTodos() {
+            const todos = JSON.parse(localStorage.getItem('todos'));
+            if (todos) {
+                todos.forEach(todo => {
+                    const todoItem = createTodoItem(todo);
+                    todoList.appendChild(todoItem);
+                });
+            }
+        }
+
+        function clearAllTodos() {
+            todoList.innerHTML = '';
+            saveTodos();
+        }
+
+        function filterTodos() {
+            const searchTerm = searchInput.value.toLowerCase();
+            document.querySelectorAll('#todo-list li').forEach(li => {
+                const taskText = li.querySelector('span').textContent.toLowerCase();
+                if (taskText.includes(searchTerm)) {
+                    li.style.display = 'flex';
+                } else {
+                    li.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
